@@ -2,7 +2,24 @@
 
 Aplicação **simples e funcional** de Gestão de Tarefas, com CRUD completo, Spring Boot e banco H2.
 
-O código da API já está implementado. **O trabalho dos alunos é criar os testes**, e não desenvolver outra API.
+Projeto final da disciplina **Testes Automatizados I — ADA Tech (BE-JV-011)**. A API foi fornecida pelo professor, e a equipe implementou 12 testes automatizados para verificar seu comportamento, utilizando JUnit 5, Mockito, MockMvc e Spring Boot Test.
+
+## Integrantes da equipe
+
+- Alysson Victor Silva Farias de Souza
+- Daniele Branco Nalifico
+- Igor Thiago de Andrade Lima
+- Larissa Roque Carvalho
+- Raphael Nobre Brandao
+
+## Tecnologias utilizadas
+
+- Java 17 e Maven
+- Spring Boot 3.5.7, Spring MVC e Spring Data JPA
+- H2 (banco em memória)
+- JUnit 5, Mockito, MockMvc e Spring Boot Test
+- JaCoCo 0.8.13 (cobertura de código)
+- Postman (exploração manual da API)
 
 ## 1. Pré-requisitos
 
@@ -53,7 +70,7 @@ Os dados ficam **em memória** e são reiniciados ao parar a aplicação.
 3. Selecione o arquivo `postman/API_Tarefas.postman_collection.json`.
 4. Abra a coleção **API de Tarefas - Projeto Final**.
 5. A variável `baseUrl` está configurada para `http://localhost:8095`.
-6. Comece por **Criar tarefa**, depois explore as outras requisições.
+6. Comece por **2. Cadastrar tarefa**, depois explore as outras requisições.
 7. Se o ID da tarefa criada for diferente de `1`, atualize a variável `tarefaId` na coleção.
 
 Exemplo de corpo JSON:
@@ -68,13 +85,13 @@ Exemplo de corpo JSON:
 
 ### Endpoints
 
-| Método | Rota | O que faz | Status de sucesso |
-|--------|------|-----------|-------------------|
-| GET | `/api/tarefas` | Lista todas | 200 |
-| GET | `/api/tarefas/{id}` | Busca por ID | 200 |
-| POST | `/api/tarefas` | Cria tarefa | 201 |
-| PUT | `/api/tarefas/{id}` | Atualiza tarefa | 200 |
-| DELETE | `/api/tarefas/{id}` | Exclui tarefa | 204 |
+| Método | Rota                | O que faz       | Status de sucesso |
+| ------ | ------------------- | --------------- | ----------------- |
+| GET    | `/api/tarefas`      | Lista todas     | 200               |
+| GET    | `/api/tarefas/{id}` | Busca por ID    | 200               |
+| POST   | `/api/tarefas`      | Cria tarefa     | 201               |
+| PUT    | `/api/tarefas/{id}` | Atualiza tarefa | 200               |
+| DELETE | `/api/tarefas/{id}` | Exclui tarefa   | 204               |
 
 Outros casos: ID inexistente retorna **404**; título ou descrição nulos no cadastro/atualização retornam **400**.
 
@@ -109,6 +126,7 @@ Quando uma tarefa não existe, o `ApiExceptionHandler` devolve **HTTP 404** com 
 
 O `timestamp` acima é ilustrativo e será gerado no momento da requisição. Para campos nulos, a resposta usa código `DADOS_INVALIDOS` e HTTP 400. Para JSON inválido, usa `JSON_INVALIDO` e HTTP 400. Não existem integrações externas, autenticação, frontend, Micrometer ou Health.
 
+A coleção Postman é utilizada para exploração manual dos endpoints e não substitui os testes automatizados em Java.
 
 ## 4. Executar os testes
 
@@ -118,16 +136,89 @@ Dentro da pasta que contém o `pom.xml`:
 mvn test
 ```
 
-Há quatro **classes de teste preparadas**, uma para cada categoria do trabalho:
+Foram implementados **12 testes**, distribuídos igualmente entre as quatro categorias do enunciado.
 
-- `model/TarefaTest.java`: testes unitários do construtor da Entity `Tarefa`.
-- `service/TarefaServiceTest.java`: testes unitários do serviço com Mockito (Entity no mock, DTO no retorno).
-- `controller/TarefaControllerTest.java`: testes do controlador com MockMvc e serviço simulado (apenas DTOs).
-- `integration/TarefaIntegracaoTest.java`: testes de integração com Spring Boot e H2.
+### 4.1. Cenários implementados
 
-**Atenção:** as classes são modelos vazios, com comentários `TODO`. O projeto é entregue **sem testes resolvidos**. Antes de implementar os testes, `mvn test` pode terminar com sucesso sem executar testes: isso não significa que o trabalho esteja feito.
+| Classe                 | Cenário                   | Verificação esperada                               |
+| ---------------------- | ------------------------- | -------------------------------------------------- |
+| `TarefaTest`           | Criar com título nulo     | `IllegalArgumentException` e mensagem esperada     |
+| `TarefaTest`           | Criar com descrição nula  | `IllegalArgumentException` e mensagem esperada     |
+| `TarefaTest`           | Criar com dados válidos   | Campos corretos e ID nulo antes da persistência    |
+| `TarefaServiceTest`    | Cadastrar tarefa          | Chamada a `save()`, dados capturados e DTO correto |
+| `TarefaServiceTest`    | Buscar ID existente       | DTO com os dados esperados                         |
+| `TarefaServiceTest`    | Buscar ID inexistente     | `TarefaNaoEncontradaException`                     |
+| `TarefaControllerTest` | Listar tarefas            | HTTP 200 e conteúdo JSON                           |
+| `TarefaControllerTest` | Cadastrar tarefa          | HTTP 201 e conteúdo JSON                           |
+| `TarefaControllerTest` | Buscar tarefa inexistente | HTTP 404 e erro JSON padronizado                   |
+| `TarefaIntegracaoTest` | Cadastrar por POST        | HTTP 201 e persistência no H2                      |
+| `TarefaIntegracaoTest` | Listar por GET            | HTTP 200, conteúdo JSON e quantidade no H2         |
+| `TarefaIntegracaoTest` | Atualizar por PUT         | HTTP 200 e alterações persistidas no H2            |
 
-O enunciado pede **2 a 3 testes por categoria (8 a 12 no total)**. Os exemplos do PDF são sugestões, não cenários obrigatórios.
+Os testes de integração utilizam o banco separado `tarefas_testes` e limpam os registros antes de cada teste com `@BeforeEach`, evitando dependência da ordem de execução.
+
+### 4.2. Executar classes individualmente
+
+```bash
+mvn -Dtest=TarefaTest test
+mvn -Dtest=TarefaServiceTest test
+mvn -Dtest=TarefaControllerTest test
+mvn -Dtest=TarefaIntegracaoTest test
+```
+
+No VS Code, com o Extension Pack for Java instalado, também é possível abrir a aba Testing e executar os testes pelo botão Run Tests. A aplicação não precisa estar previamente iniciada para os testes automatizados.
+
+### 4.3. Resultado registrado
+
+| Categoria  | Executados | Falhas | Erros | Ignorados |
+| ---------- | ---------: | -----: | ----: | --------: |
+| Entidade   |          3 |      0 |     0 |         0 |
+| Service    |          3 |      0 |     0 |         0 |
+| Controller |          3 |      0 |     0 |         0 |
+| Integração |          3 |      0 |     0 |         0 |
+| **Total**  |     **12** |  **0** | **0** |     **0** |
+
+Resultado dos relatórios Surefire presentes na versão analisada. Para confirmar os resultados após alterações, execute `mvn clean test`.
+
+### 4.4. Relatório de cobertura — JaCoCo
+
+O plugin JaCoCo já está configurado no `pom.xml` para gerar o relatório na fase `test` do Maven.
+
+```bash
+mvn clean test
+```
+
+Abra `target/site/jacoco/index.html` no navegador. No PowerShell, execute:
+
+```powershell
+Start-Process .\target\site\jacoco\index.html
+```
+
+Cobertura registrada no relatório enviado pela equipe:
+
+| Indicador    |       Cobertura |
+| ------------ | --------------: |
+| Instruções   | 384/457 (84,0%) |
+| Linhas       | 121/144 (84,0%) |
+| Ramificações |      8/8 (100%) |
+| Métodos      |   42/51 (82,4%) |
+| Classes      |      9/9 (100%) |
+
+A aprovação dos 12 testes não significa cobertura integral do código. Os percentuais podem mudar em novas execuções. Os relatórios de execução ficam em `target/surefire-reports/`.
+
+### 4.5. Padrão Given-When-Then
+
+- **Given:** preparar os dados e dependências.
+- **When:** executar a operação testada.
+- **Then:** verificar o resultado esperado.
+
+O enunciado exige essa nomenclatura em todos os métodos de teste. As quatro classes de testes (entidade, Service, Controller e integração) seguem esse padrão.
+
+Os três métodos de `TarefaServiceTest` são:
+
+- `givenDadosValidos_whenCadastrar_thenSalvarERetornarResponse`
+- `givenTarefaExistente_whenBuscarPorId_thenRetornarTarefa`
+- `givenTarefaInexistente_whenBuscarPorId_thenLancarExcecao`
 
 ## 5. Diferença importante entre as partes
 
@@ -161,4 +252,4 @@ src/test/java/br/com/ada/tarefas/
 
 Veja o documento `ENUNCIADO_Projeto_Final_Testes_Automatizados_I.pdf` incluído no projeto.
 
-Apresentação: **30/11/2026**, de **15 a 20 minutos por equipe**. Todos os testes desenvolvidos devem passar, e a equipe deve explicar cada classe e cada método de teste.
+Apresentação: **30/11/2026**, de **15 a 20 minutos por equipe**. Todos os integrantes devem participar, demonstrar a execução dos testes e explicar os cenários, as ferramentas utilizadas e a diferença entre testes unitários e de integração. O relatório JaCoCo pode ser apresentado como complemento.
