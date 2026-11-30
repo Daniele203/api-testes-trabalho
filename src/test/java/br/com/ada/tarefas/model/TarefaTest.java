@@ -51,11 +51,5 @@ public class TarefaTest {
         assertEquals("Resolver exercicios da aula", tarefa.getDescricao());
         assertTrue(tarefa.isConcluida());
         assertNull(tarefa.getId());
-
-        System.out.println("Tarefa: " + tarefa.getTitulo());
-        System.out.println("Descrição: " + tarefa.getDescricao());
-        System.out.println("Concluída: " + tarefa.isConcluida());
-        System.out.println("ID: " + tarefa.getId());
-        System.out.println("ID nulo conforme esperado, pois a tarefa ainda nao foi persistida.");
     }
 }
